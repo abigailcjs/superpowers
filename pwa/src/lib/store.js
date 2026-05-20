@@ -153,6 +153,57 @@ export const useStore = create(
           return { weeklyReviews: [...without, r].sort((a, b) => b.weekStart.localeCompare(a.weekStart)) };
         }),
 
+      // --- AI coach settings ---
+      // ai.apiKey lives in localStorage only; it never leaves the device except
+      // direct calls to api.anthropic.com from the user's own browser.
+      ai: {
+        apiKey: '',
+        model: 'claude-opus-4-7',
+        enabled: false,
+        notificationsEnabled: false,
+        // 5 daily slots. Each entry: { time: 'HH:MM', purpose: string, enabled: bool }
+        schedule: [
+          { time: '07:30', purpose: 'morning prime — set the day\'s self-image and one tiny first action', enabled: true },
+          { time: '11:30', purpose: 'late-morning check-in — gentle redirect if attention has drifted', enabled: true },
+          { time: '14:30', purpose: 'afternoon reset — short re-centering against the identity target', enabled: true },
+          { time: '17:30', purpose: 'evening pivot — bridge from work-mode to the rest of the day', enabled: true },
+          { time: '21:00', purpose: 'wind-down — reflect briefly and seed tomorrow\'s self-image', enabled: true },
+        ],
+      },
+      setAi: (patch) => set((s) => ({ ai: { ...s.ai, ...patch } })),
+      setSchedule: (schedule) => set((s) => ({ ai: { ...s.ai, schedule } })),
+
+      // --- nudges (AI-generated tips, per day per slot) ---
+      // nudges[YYYY-MM-DD][HH:MM] = { title, body, generatedAt, read }
+      nudges: {},
+      saveNudge: (day, time, nudge) =>
+        set((s) => ({
+          nudges: {
+            ...s.nudges,
+            [day]: { ...(s.nudges[day] || {}), [time]: { ...nudge, read: false, generatedAt: new Date().toISOString() } },
+          },
+        })),
+      markNudgeRead: (day, time) =>
+        set((s) => {
+          const dayMap = s.nudges[day];
+          if (!dayMap || !dayMap[time]) return s;
+          return {
+            nudges: {
+              ...s.nudges,
+              [day]: { ...dayMap, [time]: { ...dayMap[time], read: true } },
+            },
+          };
+        }),
+      // Generic ad-hoc coach tips (not slot-bound)
+      coachHistory: [],
+      saveCoachTip: (tip) =>
+        set((s) => ({
+          coachHistory: [
+            { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...tip },
+            ...s.coachHistory,
+          ].slice(0, 50),
+        })),
+
       // --- settings ---
       setFlow: (flow) => set((s) => ({ profile: { ...s.profile, flow } })),
       resetAll: () => {
@@ -172,13 +223,41 @@ export const useStore = create(
           meditations: [],
           selfImageLog: [],
           weeklyReviews: [],
+          nudges: {},
+          coachHistory: [],
+          ai: {
+            apiKey: '',
+            model: 'claude-opus-4-7',
+            enabled: false,
+            notificationsEnabled: false,
+            schedule: [
+              { time: '07:30', purpose: 'morning prime — set the day\'s self-image and one tiny first action', enabled: true },
+              { time: '11:30', purpose: 'late-morning check-in — gentle redirect if attention has drifted', enabled: true },
+              { time: '14:30', purpose: 'afternoon reset — short re-centering against the identity target', enabled: true },
+              { time: '17:30', purpose: 'evening pivot — bridge from work-mode to the rest of the day', enabled: true },
+              { time: '21:00', purpose: 'wind-down — reflect briefly and seed tomorrow\'s self-image', enabled: true },
+            ],
+          },
         });
       },
     }),
     {
       name: 'atomic-self-state-v1',
       storage: createJSONStorage(() => localStorage),
-      version: 1,
+      version: 2,
+      migrate: (persisted, fromVersion) => {
+        if (fromVersion < 2) {
+          // v2 adds AI settings + nudges + coach history. Defaults from create() apply automatically;
+          // we only need to ensure the keys exist on the persisted shape.
+          return {
+            ...persisted,
+            ai: persisted.ai || undefined,
+            nudges: persisted.nudges || {},
+            coachHistory: persisted.coachHistory || [],
+          };
+        }
+        return persisted;
+      },
     },
   ),
 );
