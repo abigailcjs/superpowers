@@ -9,8 +9,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'icons/apple-touch-icon.png'],
       manifest: {
-        name: 'Becoming — Self-image & Atomic Habits',
-        short_name: 'Becoming',
+        name: 'Atomic Self — Self-image & Atomic Habits',
+        short_name: 'Atomic Self',
         description:
           'A daily 5-minute ritual that blends Psycho-Cybernetics self-image work with Atomic Habits systems.',
         theme_color: '#0f172a',

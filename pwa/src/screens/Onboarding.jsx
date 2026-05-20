@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { useStore } from '../lib/store.js';
 import { ONBOARDING_QUESTIONS } from '../lib/content.js';
+import AtomMark from '../components/AtomMark.jsx';
 
 export default function Onboarding() {
   const navigate = useNavigate();
@@ -89,9 +90,9 @@ function Welcome({ onStart }) {
     >
       <div className="flex flex-col items-center text-center pt-12">
         <div className="w-20 h-20 rounded-3xl bg-gradient-to-br from-accent-500 to-warm-400 flex items-center justify-center text-white shadow-lift">
-          <span className="font-serif text-3xl">B</span>
+          <AtomMark size={44} />
         </div>
-        <h1 className="heading-serif text-4xl mt-6">Becoming</h1>
+        <h1 className="heading-serif text-4xl mt-6">Atomic Self</h1>
         <p className="mt-2 text-ink-600 max-w-xs">
           Five minutes a day. Picture who you're becoming, then cast one small vote toward it.
         </p>

@@ -156,7 +156,7 @@ export const useStore = create(
       // --- settings ---
       setFlow: (flow) => set((s) => ({ profile: { ...s.profile, flow } })),
       resetAll: () => {
-        if (typeof window !== 'undefined') localStorage.removeItem('becoming-state-v1');
+        if (typeof window !== 'undefined') localStorage.removeItem('atomic-self-state-v1');
         set({
           onboarded: false,
           profile: {
@@ -176,7 +176,7 @@ export const useStore = create(
       },
     }),
     {
-      name: 'becoming-state-v1',
+      name: 'atomic-self-state-v1',
       storage: createJSONStorage(() => localStorage),
       version: 1,
     },

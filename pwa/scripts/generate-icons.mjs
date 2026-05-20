@@ -109,13 +109,120 @@ function buildIcon({ size, maskable = false }) {
     }
   }
 
-  // Draw a stylized "B" glyph in white
-  drawB(px, size, safeInset);
+  // Draw the atom mark (two crossed ellipses + nucleus dot) in white
+  drawAtom(px, size, safeInset);
   return encodePng(size, size, px);
 }
 
-// Signed-distance-field "B": for every pixel, compute coverage and composite
-// white over the gradient background with anti-aliasing.
+// Atom mark: two crossed elliptical rings + filled nucleus, anti-aliased,
+// composited over the gradient background.
+function drawAtom(px, size /* , unused inset */) {
+  const cx = size / 2;
+  const cy = size / 2;
+  // Atom already fits within the 80% maskable safe zone, so no inset is needed.
+  const rx = size * 0.32;
+  const ry = size * 0.13;
+  const ring = size * 0.04;
+  const nucleusR = size * 0.065;
+
+  // Tilt angles in radians
+  const tilts = [Math.PI / 6, -Math.PI / 6];
+
+  // For each pixel inside a generous bounding box, compute SDF to ellipse
+  // outline. Ellipse SDF is non-trivial in closed form; we approximate the
+  // outline distance by sampling the parametric curve and taking the min
+  // distance — robust and fast at this resolution.
+  const samples = Math.max(256, Math.floor(size * 1.8));
+  const ringPts = [];
+  for (const tilt of tilts) {
+    const sin = Math.sin(tilt);
+    const cos = Math.cos(tilt);
+    for (let i = 0; i < samples; i++) {
+      const a = (i / samples) * Math.PI * 2;
+      const ex = Math.cos(a) * rx;
+      const ey = Math.sin(a) * ry;
+      const x = cx + ex * cos - ey * sin;
+      const y = cy + ex * sin + ey * cos;
+      ringPts.push([x, y]);
+    }
+  }
+
+  // Spatial bucketing for the outline points
+  const bucketSize = Math.max(4, Math.floor(size / 32));
+  const cols = Math.ceil(size / bucketSize);
+  const buckets = new Array(cols * cols);
+  for (let i = 0; i < buckets.length; i++) buckets[i] = [];
+  for (const [px_, py_] of ringPts) {
+    const bx = Math.max(0, Math.min(cols - 1, Math.floor(px_ / bucketSize)));
+    const by = Math.max(0, Math.min(cols - 1, Math.floor(py_ / bucketSize)));
+    buckets[by * cols + bx].push([px_, py_]);
+  }
+
+  const distToRing = (x, y) => {
+    const bx = Math.max(0, Math.min(cols - 1, Math.floor(x / bucketSize)));
+    const by = Math.max(0, Math.min(cols - 1, Math.floor(y / bucketSize)));
+    let best = Infinity;
+    for (let oy = -2; oy <= 2; oy++) {
+      for (let ox = -2; ox <= 2; ox++) {
+        const nx = bx + ox;
+        const ny = by + oy;
+        if (nx < 0 || ny < 0 || nx >= cols || ny >= cols) continue;
+        const cell = buckets[ny * cols + nx];
+        for (const [px_, py_] of cell) {
+          const dx = x - px_;
+          const dy = y - py_;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          if (d < best) best = d;
+        }
+      }
+    }
+    return best;
+  };
+
+  const compositeWhite = (x, y, alpha) => {
+    if (alpha <= 0) return;
+    const i = (y * size + x) * 4;
+    const a = Math.min(1, alpha);
+    px[i] = Math.round(255 * a + px[i] * (1 - a));
+    px[i + 1] = Math.round(255 * a + px[i + 1] * (1 - a));
+    px[i + 2] = Math.round(255 * a + px[i + 2] * (1 - a));
+    px[i + 3] = 255;
+  };
+
+  // Rings
+  const minX = Math.max(0, Math.floor(cx - rx - ring - 2));
+  const maxX = Math.min(size - 1, Math.ceil(cx + rx + ring + 2));
+  const minY = Math.max(0, Math.floor(cy - rx - ring - 2));
+  const maxY = Math.min(size - 1, Math.ceil(cy + rx + ring + 2));
+  for (let y = minY; y <= maxY; y++) {
+    for (let x = minX; x <= maxX; x++) {
+      const d = distToRing(x + 0.5, y + 0.5);
+      if (d > ring + 1) continue;
+      // Anti-aliased stroke: full opacity within ring radius, fading 1px outside
+      const cov = Math.max(0, Math.min(1, ring - d + 0.5));
+      compositeWhite(x, y, cov);
+    }
+  }
+
+  // Nucleus (solid disc)
+  const nR2 = nucleusR * nucleusR;
+  for (let y = Math.floor(cy - nucleusR - 1); y <= Math.ceil(cy + nucleusR + 1); y++) {
+    for (let x = Math.floor(cx - nucleusR - 1); x <= Math.ceil(cx + nucleusR + 1); x++) {
+      if (x < 0 || y < 0 || x >= size || y >= size) continue;
+      const dx = x + 0.5 - cx;
+      const dy = y + 0.5 - cy;
+      const d2 = dx * dx + dy * dy;
+      if (d2 <= nR2) compositeWhite(x, y, 1);
+      else {
+        const d = Math.sqrt(d2);
+        const cov = Math.max(0, Math.min(1, nucleusR - d + 0.5));
+        if (cov > 0) compositeWhite(x, y, cov);
+      }
+    }
+  }
+}
+
+// Legacy "B" glyph kept for reference; unused.
 function drawB(px, size, inset = 0) {
   const white = [255, 255, 255];
   // Letter bounding box, centered

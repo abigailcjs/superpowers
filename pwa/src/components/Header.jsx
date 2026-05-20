@@ -1,4 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
+import AtomMark from './AtomMark.jsx';
 
 export default function Header({ title, subtitle, right, back = false }) {
   const loc = useLocation();
@@ -20,8 +21,12 @@ export default function Header({ title, subtitle, right, back = false }) {
             </svg>
           </Link>
         ) : (
-          <Link to="/settings" className="w-9 h-9 rounded-full bg-gradient-to-br from-accent-500 to-warm-400 text-white font-serif flex items-center justify-center">
-            B
+          <Link
+            to="/settings"
+            aria-label="Settings"
+            className="w-9 h-9 rounded-full bg-gradient-to-br from-accent-500 to-warm-400 text-white flex items-center justify-center"
+          >
+            <AtomMark size={20} />
           </Link>
         )}
         <div className="flex-1 min-w-0">

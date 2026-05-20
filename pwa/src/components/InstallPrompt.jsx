@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import AtomMark from './AtomMark.jsx';
 
-const DISMISS_KEY = 'becoming-install-dismissed';
+const DISMISS_KEY = 'atomic-self-install-dismissed';
 
 const isIos = () =>
   typeof navigator !== 'undefined' &&
@@ -64,11 +65,11 @@ export default function InstallPrompt() {
           className="fixed left-3 right-3 bottom-24 z-50 mx-auto max-w-md"
         >
           <div className="card p-4 flex items-start gap-3 shadow-lift">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-accent-500 to-warm-400 flex items-center justify-center text-white font-serif text-lg">
-              B
+            <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-accent-500 to-warm-400 flex items-center justify-center text-white">
+              <AtomMark size={22} />
             </div>
             <div className="flex-1">
-              <div className="font-semibold">Install Becoming</div>
+              <div className="font-semibold">Install Atomic Self</div>
               <p className="text-sm text-ink-600 mt-0.5">
                 {iosHint
                   ? 'Tap the Share button, then "Add to Home Screen" for the full app experience.'

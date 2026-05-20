@@ -103,7 +103,7 @@ export default function Settings() {
         <div className="card p-5">
           <div className="label">About</div>
           <p className="text-sm text-ink-600 mt-2 leading-relaxed">
-            <span className="heading-serif">Becoming</span> blends two ideas:
+            <span className="heading-serif">Atomic Self</span> blends two ideas:
             Maxwell Maltz's notion that your behavior follows your self-image,
             and James Clear's principle that identity is built one small,
             repeated vote at a time.

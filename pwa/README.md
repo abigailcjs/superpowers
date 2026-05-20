@@ -1,4 +1,4 @@
-# Becoming — Self-image × Atomic Habits PWA
+# Atomic Self — Self-image × Atomic Habits PWA
 
 A 5-minute daily ritual that blends **Psycho-Cybernetics** (self-image, mental
 rehearsal, success mechanism) with **Atomic Habits** (tiny systems, the 4 Laws,
@@ -28,7 +28,7 @@ npm run preview  # serve the prod build
 ## Install on a phone
 
 1. Open the deployed (or `npm run preview`) URL in mobile Chrome / Safari.
-2. The **Install Becoming** prompt appears at the bottom — tap *Install*
+2. The **Install Atomic Self** prompt appears at the bottom — tap *Install*
    (Android / Chrome desktop) or follow the *Add to Home Screen* hint
    (iOS Safari).
 3. Launch from the home-screen icon — runs full-screen, no browser chrome.
