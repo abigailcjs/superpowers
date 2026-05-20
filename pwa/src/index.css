@@ -1,0 +1,79 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+  --safe-top: env(safe-area-inset-top);
+  --safe-bottom: env(safe-area-inset-bottom);
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  @apply bg-ink-50 text-ink-900 font-sans antialiased;
+  background:
+    radial-gradient(1200px 600px at 100% -10%, #eef2ff 0%, transparent 60%),
+    radial-gradient(900px 500px at -10% 110%, #fff7ed 0%, transparent 55%),
+    #f8fafc;
+  background-attachment: fixed;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: contain;
+}
+
+@layer components {
+  .card {
+    @apply bg-white/80 backdrop-blur rounded-3xl shadow-soft border border-ink-100;
+  }
+  .card-tight {
+    @apply bg-white/80 backdrop-blur rounded-2xl shadow-soft border border-ink-100;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-medium transition active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400;
+  }
+  .btn-primary {
+    @apply btn bg-ink-900 text-white hover:bg-ink-800 shadow-soft;
+  }
+  .btn-ghost {
+    @apply btn bg-white/70 text-ink-800 border border-ink-200 hover:bg-white;
+  }
+  .btn-accent {
+    @apply btn bg-accent-600 text-white hover:bg-accent-700 shadow-soft;
+  }
+  .chip {
+    @apply inline-flex items-center gap-1 rounded-full bg-ink-100 text-ink-700 px-2.5 py-1 text-xs font-medium;
+  }
+  .heading-serif {
+    @apply font-serif tracking-tight;
+  }
+  .field {
+    @apply w-full rounded-2xl bg-white border border-ink-200 px-4 py-3 text-ink-900 placeholder:text-ink-400 focus:outline-none focus:ring-2 focus:ring-accent-300;
+  }
+  .label {
+    @apply text-xs uppercase tracking-wider text-ink-500 font-semibold;
+  }
+  .divider {
+    @apply h-px bg-ink-100;
+  }
+}
+
+/* Hide scrollbars in horizontal scrollers */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* iOS standalone padding */
+.safe-pt {
+  padding-top: max(env(safe-area-inset-top), 0.5rem);
+}
+.safe-pb {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.5rem);
+}
