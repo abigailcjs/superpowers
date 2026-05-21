@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
+import { Component } from 'react';
 import { useStore } from './lib/store.js';
 import Onboarding from './screens/Onboarding.jsx';
 import Home from './screens/Home.jsx';
@@ -15,7 +16,58 @@ import WeeklyReview from './screens/WeeklyReview.jsx';
 import BottomNav from './components/BottomNav.jsx';
 import InstallPrompt from './components/InstallPrompt.jsx';
 
-export default function App() {
+class ErrorBoundary extends Component {
+  constructor(props) {
+    super(props);
+    this.state = { error: null };
+  }
+  static getDerivedStateFromError(error) {
+    return { error };
+  }
+  componentDidCatch(error, info) {
+    // eslint-disable-next-line no-console
+    console.error('Render error:', error, info);
+  }
+  reset = () => {
+    this.setState({ error: null });
+  };
+  hardReset = () => {
+    try {
+      localStorage.removeItem('atomic-self-state-v1');
+    } catch {}
+    window.location.replace('/');
+  };
+  render() {
+    if (this.state.error) {
+      return (
+        <div className="min-h-dvh safe-pt safe-pb px-5 py-10 max-w-md mx-auto">
+          <div className="card p-6">
+            <div className="label">Something broke</div>
+            <h1 className="heading-serif text-2xl mt-1">Sorry — a render error.</h1>
+            <p className="text-sm text-ink-600 mt-3">
+              The app hit an unexpected error. The message below tells what went wrong.
+              Try the reset button. If it keeps happening, screenshot this and send it over.
+            </p>
+            <pre className="mt-4 text-[11px] bg-ink-100 p-3 rounded-xl overflow-auto whitespace-pre-wrap break-words">
+              {String(this.state.error?.message || this.state.error)}
+            </pre>
+            <div className="mt-4 flex gap-2">
+              <button onClick={this.reset} className="btn-ghost flex-1">
+                Retry
+              </button>
+              <button onClick={this.hardReset} className="btn-primary flex-1">
+                Reset & start over
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+function AppRoutes() {
   const onboarded = useStore((s) => s.onboarded);
   const location = useLocation();
 
@@ -31,7 +83,7 @@ export default function App() {
 
   return (
     <div className="min-h-dvh">
-      <AnimatePresence mode="wait">
+      <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 8 }}
@@ -57,5 +109,13 @@ export default function App() {
       {!hideNav && <BottomNav />}
       <InstallPrompt />
     </div>
+  );
+}
+
+export default function App() {
+  return (
+    <ErrorBoundary>
+      <AppRoutes />
+    </ErrorBoundary>
   );
 }

@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 import { isoDay, computeStreak } from './date.js';
+import { uuid } from './uuid.js';
 
 const todayIso = () => isoDay();
 
@@ -70,7 +71,7 @@ export const useStore = create(
           habits: [
             ...s.habits,
             {
-              id: crypto.randomUUID(),
+              id: uuid(),
               name: h.name || 'New habit',
               cue: h.cue || '',
               stack: h.stack || '',
@@ -110,7 +111,7 @@ export const useStore = create(
         set((s) => ({
           journal: [
             {
-              id: crypto.randomUUID(),
+              id: uuid(),
               day: todayIso(),
               createdAt: new Date().toISOString(),
               prompt: entry.prompt || '',
@@ -199,7 +200,7 @@ export const useStore = create(
       saveCoachTip: (tip) =>
         set((s) => ({
           coachHistory: [
-            { id: crypto.randomUUID(), createdAt: new Date().toISOString(), ...tip },
+            { id: uuid(), createdAt: new Date().toISOString(), ...tip },
             ...s.coachHistory,
           ].slice(0, 50),
         })),
